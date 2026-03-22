@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Base64 Twice — FlagVault CTF</title>
+  <link rel="stylesheet" href="styles.css"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔤</text></svg>"/>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="#" class="nav-brand"><span class="bracket">[</span><span class="brand-flag">FLAG</span>VAULT<span class="bracket">]</span></a>
+  <ul class="nav-links">
+    <li><a href="#">Challenges</a></li>
+    <li><a href="#" class="active">B64 Twice</a></li>
+    <li><a href="#">Scoreboard</a></li>
+  </ul>
+  <div class="nav-status"><div class="status-dot"></div>CHALLENGE LIVE</div>
+</nav>
+
+<div class="page-wrap">
+
+  <header class="page-header" data-index="R3">
+    <div class="page-eyebrow">REVERSE ENGINEERING · CHALLENGE #R3</div>
+    <h1 class="page-title"><span class="hl2">Double</span> <span class="hl">Encoded</span></h1>
+    <p class="page-desc">
+      A small binary encodes the flag twice before printing it.<br/>
+      First Base64… then something else. Reverse both layers to recover the flag.
+    </p>
+  </header>
+
+  <div class="stats-strip">
+    <div class="stat-box"><span class="stat-val">150</span><span class="stat-label">Points</span></div>
+    <div class="stat-box"><span class="stat-val amber">Easy</span><span class="stat-label">Difficulty</span></div>
+    <div class="stat-box"><span class="stat-val red">112</span><span class="stat-label">Solves</span></div>
+    <div class="stat-box"><span class="stat-val">Rev / Enc</span><span class="stat-label">Category</span></div>
+  </div>
+
+  <div class="download-bar">
+    <span class="dl-icon">⚙️</span>
+    <span class="dl-name">base64_twice</span>
+    <span class="dl-size">15 KB · ELF 64-bit stripped · Linux x86-64</span>
+    <a href="files/base64_twice" download class="btn btn-primary dl-btn">↓ Download Binary</a>
+  </div>
+
+  <div class="b64-layout">
+
+    <!-- ══════ LEFT ══════ -->
+    <div class="b64-left">
+
+      <!-- Binary output terminal -->
+      <div class="sec-divider"><h3>Binary Output</h3></div>
+      <div class="bin-terminal-card">
+        <div class="btc-bar">
+          <span class="btc-dot btc-r"></span><span class="btc-dot btc-y"></span><span class="btc-dot btc-g"></span>
+          <span class="btc-title">./base64_twice — output</span>
+        </div>
+        <div class="bin-terminal" id="bin-terminal">
+          <div class="bt-line bt-dim">$ ./base64_twice</div>
+        </div>
+        <div class="btc-controls">
+          <button class="btn btn-primary" id="btn-run" onclick="runBinary()">▶ Run Binary</button>
+          <button class="sm-clear-btn" onclick="clearBinTerm()">✕ Clear</button>
+        </div>
+      </div>
+
+      <!-- Static analysis -->
+      <div class="sec-divider"><h3>Static Analysis</h3></div>
+      <div class="static-tabs">
+        <div class="sta-tabs">
+          <button class="sta-tab active" onclick="switchStaTab('strings-v')">📝 strings</button>
+          <button class="sta-tab" onclick="switchStaTab('disasm-v')">🖥 pseudocode</button>
+          <button class="sta-tab" onclick="switchStaTab('flow-v')">📊 logic flow</button>
+        </div>
+
+        <!-- strings -->
+        <div class="sta-panel active" id="panel-strings-v">
+          <div class="sta-label">// strings ./base64_twice</div>
+          <div class="sta-body">
+            <div class="sv-line sv-dim">$ strings ./base64_twice</div>
+            <div class="sv-line sv-b64">U3ludEluaHlne2dqMXAzXzNhcDBxM3Ffb2hnXzNuZmxfZzBfZTNpM2VmM30=</div>
+            <div class="sv-line sv-decoy">RmxhZ1ZhdWx0e25vdF90aGlzX29uZX0=</div>
+            <div class="sv-line sv-dim">=== Double Encoder v1.0 ===</div>
+            <div class="sv-line sv-dim">Flag encoding: ROT13 -> Base64</div>
+            <div class="sv-line sv-dim">Encoded flag:</div>
+            <div class="sv-line sv-dim">Hint: the flag was encoded twice. First ROT13, then Base64.</div>
+            <div class="sv-line sv-dim">Reverse the process to recover the original flag.</div>
+            <div class="sv-line sv-dim">/lib64/ld-linux-x86-64.so.2</div>
+            <div class="sv-note">⚠ Two Base64 strings found — which is the real flag?</div>
+            <div class="sv-note">The decoy decodes to FlagVault{not_this_one} — check both!</div>
+          </div>
+        </div>
+
+        <!-- pseudocode -->
+        <div class="sta-panel" id="panel-disasm-v">
+          <div class="sta-label">// Ghidra decompilation (simplified)</div>
+          <div class="sta-body">
+            <div class="sv-line sv-dim">/* Pre-encoded strings in .rodata */</div>
+            <div class="sv-line sv-kw">const char <span class="sv-var">encoded</span>[] =</div>
+            <div class="sv-line sv-str">&nbsp;&nbsp;"U3ludEluaHlne2dqMXAzXzNhcDBxM3Ffb2hnXzNuZmxfZzBfZTNpM2VmM30=";</div>
+            <div class="sv-line">&nbsp;</div>
+            <div class="sv-line sv-dim">/* Decoy string */</div>
+            <div class="sv-line sv-kw">const char <span class="sv-var">decoy</span>[] =</div>
+            <div class="sv-line sv-decoy">&nbsp;&nbsp;"RmxhZ1ZhdWx0e25vdF90aGlzX29uZX0=";</div>
+            <div class="sv-line">&nbsp;</div>
+            <div class="sv-line sv-kw">int <span class="sv-fn">main</span>() {</div>
+            <div class="sv-line">&nbsp;&nbsp;printf(<span class="sv-str">"=== Double Encoder v1.0 ===\n"</span>);</div>
+            <div class="sv-line">&nbsp;&nbsp;printf(<span class="sv-str">"Flag encoding: ROT13 -> Base64\n"</span>);</div>
+            <div class="sv-line sv-comment">&nbsp;&nbsp;/* The binary already did: Base64(ROT13(flag)) */</div>
+            <div class="sv-line">&nbsp;&nbsp;printf(<span class="sv-str">"%s\n"</span>, encoded);</div>
+            <div class="sv-line sv-comment">&nbsp;&nbsp;/* Decoy: never printed, just stored */</div>
+            <div class="sv-line sv-comment">&nbsp;&nbsp;/* (void)decoy; */</div>
+            <div class="sv-line">}</div>
+            <div class="sv-note">✓ Key insight: encoding order is ROT13 first, then Base64</div>
+            <div class="sv-note">Reverse: Base64 decode → then ROT13 decode</div>
+          </div>
+        </div>
+
+        <!-- flow -->
+        <div class="sta-panel" id="panel-flow-v">
+          <div class="sta-label">// Encoding / Decoding flow diagram</div>
+          <div class="sta-body">
+            <div class="flow-diagram" id="flow-diagram"><!-- built by JS --></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive decoder -->
+      <div class="sec-divider"><h3>Interactive Layer-by-Layer Decoder</h3></div>
+      <div class="decoder-card">
+
+        <!-- Input -->
+        <div class="dc-group">
+          <label class="dc-label">// ENCODED STRING FROM BINARY</label>
+          <div class="dc-input-row">
+            <input class="dc-input" id="enc-input" type="text"
+                   value="U3ludEluaHlne2dqMXAzXzNhcDBxM3Ffb2hnXzNuZmxfZzBfZTNpM2VmM30="
+                   placeholder="Paste encoded string…"/>
+            <button class="btn btn-primary dc-btn" onclick="loadEncoded()">Load</button>
+          </div>
+        </div>
+
+        <!-- Decoding steps -->
+        <div class="dc-steps" id="dc-steps">
+          <!-- Steps 1 and 2 built by JS -->
+        </div>
+
+        <!-- Final result -->
+        <div class="dc-result hidden" id="dc-result"></div>
+
+      </div>
+
+      <!-- Decoy checker -->
+      <div class="sec-divider"><h3>Decoy Checker</h3></div>
+      <div class="decoy-card">
+        <p class="decoy-desc">The binary also contains a second Base64 string. Decode it to see why it's a decoy:</p>
+        <div class="decoy-row">
+          <span class="dr-label">Decoy string:</span>
+          <code class="dr-val">RmxhZ1ZhdWx0e25vdF90aGlzX29uZX0=</code>
+        </div>
+        <button class="btn" onclick="decodeDecoy()" style="border-color:var(--accent2);color:var(--accent2);font-size:.7rem;padding:.45rem 1rem;margin-top:.6rem">Decode Decoy</button>
+        <div class="decoy-result hidden" id="decoy-result"></div>
+      </div>
+
+      <!-- Flag reveal -->
+      <div id="flag-reveal" class="flag-reveal hidden">
+        <div class="fr-glow"></div>
+        <div class="fr-icon">🔤</div>
+        <h2 class="fr-title">Fully Decoded!</h2>
+        <p class="fr-sub">Two encoding layers peeled away. Encoding ≠ encryption — no key needed, just process reversal.</p>
+        <div class="fr-box">
+          <span class="fr-lbl">🚩 RECOVERED FLAG</span>
+          <code class="fr-val" id="fr-val"></code>
+          <button class="btn-copy-sm" onclick="copyFlag()">📋 Copy</button>
+          <div class="copy-toast hidden" id="copy-toast">✓ Copied!</div>
+        </div>
+        <div class="fr-proof">
+          <div class="fp-row"><span class="fp-k">Binary output</span><span class="fp-v fp-enc">U3ludEluaHlne…M30=  (Base64)</span></div>
+          <div class="fp-row"><span class="fp-k">After Base64 decode</span><span class="fp-v fp-mid">SyntInhyg{gj1p3…}  (ROT13)</span></div>
+          <div class="fp-row"><span class="fp-k">After ROT13 decode</span><span class="fp-v fp-flag">FlagVault{tw1c3_3nc0d3d_but_3asy_t0_r3v3rs3}</span></div>
+        </div>
+      </div>
+
+    </div><!-- /left -->
+
+    <!-- ══════ RIGHT ══════ -->
+    <div class="b64-right">
+
+      <div class="sec-divider"><h3>Challenge Info</h3></div>
+      <div class="info-panel">
+        <div class="info-row"><span class="info-key">Binary</span><span class="tag tag-red">ELF 64-bit stripped</span></div>
+        <div class="info-row"><span class="info-key">Encoding 1</span><span class="tag tag-green">ROT13</span></div>
+        <div class="info-row"><span class="info-key">Encoding 2</span><span class="tag tag-amber">Base64</span></div>
+        <div class="info-row"><span class="info-key">Category</span><span class="tag tag-green">Rev / Encoding</span></div>
+        <div class="info-row"><span class="info-key">Points</span><span style="color:var(--accent);font-family:var(--font-hud)">150</span></div>
+      </div>
+
+      <div class="sec-divider"><h3>Background</h3></div>
+      <div class="desc-block">
+        <p>The binary applies two encoding layers to the flag before printing it. The encoding order matters — you must reverse them in the correct opposite order.</p>
+        <br/>
+        <p><strong>Important:</strong> encoding ≠ encryption. Base64 and ROT13 are reversible without any key. Anyone who knows the scheme can decode it.</p>
+      </div>
+
+      <!-- Encoding reference -->
+      <div class="sec-divider"><h3>Encoding Reference</h3></div>
+      <div class="enc-ref-card">
+        <div class="erc-section">
+          <div class="erc-title">ROT13</div>
+          <div class="erc-desc">Shifts each letter 13 places in the alphabet. Self-inverse: ROT13(ROT13(x)) = x. Digits and symbols unchanged.</div>
+          <div class="erc-example">
+            <div class="ere-row"><span class="ere-plain">FlagVault{abc}</span><span class="ere-arrow">→</span><span class="ere-enc">SyntInhyg{nop}</span></div>
+          </div>
+        </div>
+        <div class="erc-divider"></div>
+        <div class="erc-section">
+          <div class="erc-title">Base64</div>
+          <div class="erc-desc">Encodes binary data as printable ASCII using 64 characters (A-Z, a-z, 0-9, +, /). Output is ~4/3× input size. Padded with <code>=</code>.</div>
+          <div class="erc-example">
+            <div class="ere-row"><span class="ere-plain">hello</span><span class="ere-arrow">→</span><span class="ere-enc">aGVsbG8=</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Order matters -->
+      <div class="sec-divider"><h3>Order Matters!</h3></div>
+      <div class="order-card">
+        <div class="oc-label">// ENCODING  (what the binary does)</div>
+        <div class="oc-flow">
+          <div class="oc-box oc-plain">FlagVault{…}</div>
+          <div class="oc-arrow">→ ROT13 →</div>
+          <div class="oc-box oc-mid">SyntInhyg{…}</div>
+          <div class="oc-arrow">→ Base64 →</div>
+          <div class="oc-box oc-enc">U3ludE…M30=</div>
+        </div>
+        <div class="oc-label" style="margin-top:.8rem">// DECODING  (what you must do)</div>
+        <div class="oc-flow">
+          <div class="oc-box oc-enc">U3ludE…M30=</div>
+          <div class="oc-arrow">→ Base64 decode →</div>
+          <div class="oc-box oc-mid">SyntInhyg{…}</div>
+          <div class="oc-arrow">→ ROT13 decode →</div>
+          <div class="oc-box oc-plain">FlagVault{…}</div>
+        </div>
+      </div>
+
+      <!-- Quick decode tools reference -->
+      <div class="sec-divider"><h3>Online Decode Tools</h3></div>
+      <div class="tools-list">
+        <div class="tool-item"><span class="tool-name">CyberChef</span><span class="tool-desc">Magic / From Base64 + ROT13 recipe chain</span></div>
+        <div class="tool-item"><span class="tool-name">base64 cmd</span><span class="tool-desc"><code>echo "..." | base64 -d</code></span></div>
+        <div class="tool-item"><span class="tool-name">Python</span><span class="tool-desc"><code>codecs.decode(b64decode(s), 'rot13')</code></span></div>
+        <div class="tool-item"><span class="tool-name">CyberChef Magic</span><span class="tool-desc">Paste string → Magic → auto-detects layers</span></div>
+      </div>
+
+      <!-- Python solve -->
+      <div class="sec-divider"><h3>Python Solve Script</h3></div>
+      <div class="code-block">
+        <div class="cb-lbl">// solve.py</div>
+        <pre class="cb-pre">import base64, codecs
+
+# Binary output (or from strings ./base64_twice)
+encoded = (
+    "U3ludEluaHlne2dqMXAzXzNhcDBxM3Ff"
+    "b2hnXzNuZmxfZzBfZTNpM2VmM30="
+)
+
+# Step 1: Base64 decode
+after_b64 = base64.b64decode(encoded).decode()
+print(f"After Base64: {after_b64}")
+
+# Step 2: ROT13 decode (self-inverse)
+flag = codecs.decode(after_b64, 'rot_13')
+print(f"Flag: {flag}")</pre>
+      </div>
+
+      <!-- Hints -->
+      <div class="sec-divider"><h3>Hints</h3></div>
+      <div class="hints-list">
+        <div class="hint-card">
+          <div class="hint-header" onclick="toggleHint(1)"><span>💡 HINT 1</span><span class="hint-cost tag tag-green">−15 pts</span><span class="hint-toggle" id="h1t">▼ Reveal</span></div>
+          <div class="hint-body hidden" id="h1b">Run the binary — it tells you the encoding order right in the output: <code>Flag encoding: ROT13 -> Base64</code>. To decode, reverse the order: Base64 decode first, then ROT13 decode.</div>
+        </div>
+        <div class="hint-card">
+          <div class="hint-header" onclick="toggleHint(2)"><span>💡 HINT 2</span><span class="hint-cost tag tag-red">−30 pts</span><span class="hint-toggle" id="h2t">▼ Reveal</span></div>
+          <div class="hint-body hidden" id="h2b">There are two Base64 strings in the binary. The decoy (<code>RmxhZ1ZhdWx0e25vdF90aGlzX29uZX0=</code>) decodes to <code>FlagVault{not_this_one}</code> — it's a trap! The real flag is in <code>U3ludEluaHlne…M30=</code>.</div>
+        </div>
+        <div class="hint-card">
+          <div class="hint-header" onclick="toggleHint(3)"><span>💡 HINT 3</span><span class="hint-cost tag tag-purple">−50 pts</span><span class="hint-toggle" id="h3t">▼ Reveal</span></div>
+          <div class="hint-body hidden" id="h3b">Base64 decode the main string → <code>SyntInhyg{gj1p3_3ap0q3q_ohg_3nfl_g0_e3i3ef3}</code>. That's ROT13 of the flag. ROT13 it again (ROT13 is self-inverse) to get the flag. Use the interactive decoder on this page!</div>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div class="sec-divider"><h3>Submit Flag</h3></div>
+      <div class="flag-submit-panel">
+        <div class="form-group flag-input-wrap">
+          <span class="flag-prefix">FlagVault{</span>
+          <input class="form-control" id="flag-input" type="text" placeholder="your_flag_here" autocomplete="off"/>
+        </div>
+        <button class="btn btn-primary" onclick="submitFlag()" style="width:100%">&gt;_ SUBMIT FLAG</button>
+        <div class="submit-result" id="flag-result"></div>
+      </div>
+
+    </div><!-- /right -->
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-brand">FLAG<span>VAULT</span> CTF</div>
+  <div class="footer-copy">Challenge #R3 · Reverse Engineering · Double Encoding (ROT13 + Base64)</div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
