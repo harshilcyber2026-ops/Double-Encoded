@@ -11,11 +11,6 @@
 
 <nav class="nav">
   <a href="#" class="nav-brand"><span class="bracket">[</span><span class="brand-flag">FLAG</span>VAULT<span class="bracket">]</span></a>
-  <ul class="nav-links">
-    <li><a href="#">Challenges</a></li>
-    <li><a href="#" class="active">B64 Twice</a></li>
-    <li><a href="#">Scoreboard</a></li>
-  </ul>
   <div class="nav-status"><div class="status-dot"></div>CHALLENGE LIVE</div>
 </nav>
 
@@ -29,13 +24,6 @@
       First Base64… then something else. Reverse both layers to recover the flag.
     </p>
   </header>
-
-  <div class="stats-strip">
-    <div class="stat-box"><span class="stat-val">150</span><span class="stat-label">Points</span></div>
-    <div class="stat-box"><span class="stat-val amber">Easy</span><span class="stat-label">Difficulty</span></div>
-    <div class="stat-box"><span class="stat-val red">112</span><span class="stat-label">Solves</span></div>
-    <div class="stat-box"><span class="stat-val">Rev / Enc</span><span class="stat-label">Category</span></div>
-  </div>
 
   <div class="download-bar">
     <span class="dl-icon">⚙️</span>
@@ -193,7 +181,6 @@
         <div class="info-row"><span class="info-key">Encoding 1</span><span class="tag tag-green">ROT13</span></div>
         <div class="info-row"><span class="info-key">Encoding 2</span><span class="tag tag-amber">Base64</span></div>
         <div class="info-row"><span class="info-key">Category</span><span class="tag tag-green">Rev / Encoding</span></div>
-        <div class="info-row"><span class="info-key">Points</span><span style="color:var(--accent);font-family:var(--font-hud)">150</span></div>
       </div>
 
       <div class="sec-divider"><h3>Background</h3></div>
@@ -272,34 +259,6 @@ print(f"After Base64: {after_b64}")
 # Step 2: ROT13 decode (self-inverse)
 flag = codecs.decode(after_b64, 'rot_13')
 print(f"Flag: {flag}")</pre>
-      </div>
-
-      <!-- Hints -->
-      <div class="sec-divider"><h3>Hints</h3></div>
-      <div class="hints-list">
-        <div class="hint-card">
-          <div class="hint-header" onclick="toggleHint(1)"><span>💡 HINT 1</span><span class="hint-cost tag tag-green">−15 pts</span><span class="hint-toggle" id="h1t">▼ Reveal</span></div>
-          <div class="hint-body hidden" id="h1b">Run the binary — it tells you the encoding order right in the output: <code>Flag encoding: ROT13 -> Base64</code>. To decode, reverse the order: Base64 decode first, then ROT13 decode.</div>
-        </div>
-        <div class="hint-card">
-          <div class="hint-header" onclick="toggleHint(2)"><span>💡 HINT 2</span><span class="hint-cost tag tag-red">−30 pts</span><span class="hint-toggle" id="h2t">▼ Reveal</span></div>
-          <div class="hint-body hidden" id="h2b">There are two Base64 strings in the binary. The decoy (<code>RmxhZ1ZhdWx0e25vdF90aGlzX29uZX0=</code>) decodes to <code>FlagVault{not_this_one}</code> — it's a trap! The real flag is in <code>U3ludEluaHlne…M30=</code>.</div>
-        </div>
-        <div class="hint-card">
-          <div class="hint-header" onclick="toggleHint(3)"><span>💡 HINT 3</span><span class="hint-cost tag tag-purple">−50 pts</span><span class="hint-toggle" id="h3t">▼ Reveal</span></div>
-          <div class="hint-body hidden" id="h3b">Base64 decode the main string → <code>SyntInhyg{gj1p3_3ap0q3q_ohg_3nfl_g0_e3i3ef3}</code>. That's ROT13 of the flag. ROT13 it again (ROT13 is self-inverse) to get the flag. Use the interactive decoder on this page!</div>
-        </div>
-      </div>
-
-      <!-- Submit -->
-      <div class="sec-divider"><h3>Submit Flag</h3></div>
-      <div class="flag-submit-panel">
-        <div class="form-group flag-input-wrap">
-          <span class="flag-prefix">FlagVault{</span>
-          <input class="form-control" id="flag-input" type="text" placeholder="your_flag_here" autocomplete="off"/>
-        </div>
-        <button class="btn btn-primary" onclick="submitFlag()" style="width:100%">&gt;_ SUBMIT FLAG</button>
-        <div class="submit-result" id="flag-result"></div>
       </div>
 
     </div><!-- /right -->
